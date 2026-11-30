@@ -1,9 +1,7 @@
-<!--
-  TRANSUMLINE - Cek Rute Angkot Cimahi
-  © 2026 Ideation Team. Seluruh hak cipta dilindungi.
-  Dilarang menyalin, memodifikasi, atau mendistribusikan ulang
-  tanpa izin tertulis dari pemilik.
--->
+// TRANSUMLINE - Cek Rute Angkot Cimahi
+// © 2026 Ideation Team. Seluruh hak cipta dilindungi.
+// Dilarang menyalin, memodifikasi, atau mendistribusikan ulang
+// tanpa izin tertulis dari pemilik.
 
 // Service Worker TRANSUMLINE
 // Naikkan VERSION setiap kali Anda mengubah file aplikasi agar cache diperbarui.
