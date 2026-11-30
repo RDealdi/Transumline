@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://transumline.vercel.app/sitemap.xml
