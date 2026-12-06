@@ -5,7 +5,7 @@
 
 // Service Worker TRANSUMLINE
 // Naikkan VERSION setiap kali Anda mengubah file aplikasi agar cache diperbarui.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `transumline-shell-${VERSION}`;
 const RUNTIME_CACHE = `transumline-runtime-${VERSION}`;
 const TILE_CACHE = 'transumline-tiles';
