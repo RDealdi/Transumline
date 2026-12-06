@@ -35,7 +35,11 @@
     loc: '<circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
     star: '<path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9z"/>',
     link: '<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
-    chat: '<path d="M21 12a8 8 0 01-11.8 7L3 21l2-5.2A8 8 0 1121 12z"/>'
+    chat: '<path d="M21 12a8 8 0 01-11.8 7L3 21l2-5.2A8 8 0 1121 12z"/>',
+    bus: '<path d="M6 17V6a2 2 0 012-2h8a2 2 0 012 2v11M4 11h16M5 17h14M8 20v-3m8 3v-3"/><circle cx="8.5" cy="14" r=".6"/><circle cx="15.5" cy="14" r=".6"/>',
+    pin: '<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5m0 8v1.5"/>'
   };
   function svg(p, s) {
     s = s || 20;
@@ -161,6 +165,36 @@
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
   }
 
+  /* ---------- Detail Rute bergaya tiket ---------- */
+  var SPEED_KMH = 20, TRANSIT_MIN = 5;   // dasar estimasi waktu tempuh; sesuaikan dengan kondisi lapangan
+  function fmtKm(m) { return (m / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 }); }
+  function fmtRp(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
+  function stat(icon, text) { return '<div class="tx-t-stat">' + svg(icon, 18) + '<span>' + text + '</span></div>'; }
+  function renderTicket(r) {
+    var box = document.getElementById('routeDetailsContent');
+    if (!box || !r || !r.legs) return;
+    var legs = r.legs, transits = legs.length - 1;
+    var mins = Math.max(1, Math.round(r.distance / 1000 / SPEED_KMH * 60 + transits * TRANSIT_MIN));
+    var h = '<div class="tx-t">';
+    legs.forEach(function (l, i) {
+      var st = l.route.stops, dir = st[st.indexOf(l.from) < st.indexOf(l.to) ? st.length - 1 : 0];
+      h += '<div class="tx-t-item"><div class="tx-t-lbl">' + (i === 0 ? 'Dari' : 'Pindah ke angkot ' + (i + 1)) + '</div><div class="tx-t-name">' + escHtml(l.from) + '</div></div>';
+      h += '<div class="tx-t-leg" style="--c:' + l.route.colorHex + '">' +
+           '<div class="tx-t-route"><b>' + escHtml(l.route.name) + '</b><span class="tx-t-color"><i style="background:' + l.route.colorHex + '"></i>' + escHtml(l.route.color) + '</span></div>' +
+           '<div class="tx-t-meta">±' + fmtKm(l.distance) + ' km · ' + fmtRp(l.fare) + ' · arah ' + escHtml(dir) + '</div>' +
+           '<details><summary>Melewati ' + l.path.length + ' titik</summary><p>' + l.path.map(function (n) { return escHtml(n); }).join(' → ') + '</p></details></div>';
+    });
+    h += '<div class="tx-t-item end"><div class="tx-t-lbl">Tujuan</div><div class="tx-t-name">' + escHtml(legs[legs.length - 1].to) + '</div></div></div>';
+    h += '<div class="tx-t-sum"><div><div class="tx-t-lbl">Naik</div><div class="tx-t-big">' + legs.length + ' Angkot</div></div>' + svg(P.bus, 44) +
+         '<div class="tx-t-r"><div class="tx-t-lbl">Transit</div><div class="tx-t-big">' + (transits ? transits + 'x' : 'Langsung') + '</div></div></div>' +
+         '<div class="tx-t-stats">' + stat(P.pin, '±' + fmtKm(r.distance) + ' km') + stat(P.clock, '±' + mins + ' menit') + stat(P.coin, fmtRp(r.fare)) + '</div>' +
+         '<button type="button" class="tx-t-btn" id="txMapBtn">Lihat di Peta</button>';
+    box.innerHTML = h;
+    document.getElementById('txMapBtn').onclick = function () {
+      document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+  }
+
   /* ---------- Pasang UI setelah script utama selesai ---------- */
   function swap(p) { var a = p.start.value; p.start.value = p.dest.value; p.dest.value = a; }
 
@@ -241,6 +275,10 @@
         addHistory(s, d); renderHist(); syncFav();
       }
     };
+
+    // Detail Rute bergaya tiket (menggantikan daftar bawaan setelah renderResults)
+    var origRender = window.renderResults;
+    window.renderResults = function (r) { origRender(r); renderTicket(r); };
 
     // Buka rute dari link bagikan: ?dari=...&ke=...
     var q = new URLSearchParams(location.search), s0 = q.get('dari'), d0 = q.get('ke');

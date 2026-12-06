@@ -103,3 +103,35 @@ html[data-theme] #screen-search { justify-content: flex-start; }
   opacity: 0; pointer-events: none; transition: opacity .2s; }
 .tx-toast.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .tx-toast, .tx-round { transition: none; } }
+
+/* ---- Detail Rute bergaya tiket ---- */
+.tx-t { position: relative; padding-left: 2rem; }
+.tx-t::before { content: ''; position: absolute; left: 9px; top: 18px; bottom: 18px; border-left: 2px dotted var(--btn); }
+.tx-t-item { position: relative; padding: .15rem 0 .35rem; }
+.tx-t-item::before { content: ''; position: absolute; left: -2rem; top: .35rem; width: 20px; height: 20px; box-sizing: border-box;
+  border-radius: 50%; border: 4px solid var(--btn); background: #fff; }
+.tx-t-item.end::before { background: var(--btn); }
+.tx-t-lbl { font-size: .7rem; font-weight: 600; color: #6b7280; letter-spacing: .02em; }
+.tx-t-name { font-size: 1.05rem; font-weight: 800; color: var(--ink); line-height: 1.25; }
+.tx-t-leg { margin: .15rem 0 .6rem; padding: .6rem .75rem; border-radius: .75rem; background: rgba(255,255,255,.6);
+  border-left: 4px solid var(--c); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.tx-t-route { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: var(--ink); font-size: .85rem; }
+.tx-t-color { display: inline-flex; align-items: center; gap: .3rem; padding: .1rem .5rem; border-radius: 999px; background: #fff;
+  border: 1px solid #d1d5db; font-size: .65rem; font-weight: 800; text-transform: uppercase; }
+.tx-t-color i { width: .6rem; height: .6rem; border-radius: 50%; }
+.tx-t-meta { margin-top: .25rem; font-size: .75rem; color: #4b5563; }
+.tx-t-leg details { margin-top: .35rem; font-size: .72rem; color: #6b7280; }
+.tx-t-leg summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.tx-t-leg details p { margin-top: .3rem; line-height: 1.5; }
+.tx-t-sum { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1rem; padding-top: 1rem;
+  border-top: 1px solid rgba(0,0,0,.12); }
+.tx-t-sum > svg { color: #9ca3af; flex: none; }
+.tx-t-big { font-size: 1.15rem; font-weight: 800; color: var(--ink); }
+.tx-t-r { text-align: right; }
+.tx-t-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem; margin-top: .9rem; }
+.tx-t-stat { display: flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 700; color: var(--ink); }
+.tx-t-stat svg { box-sizing: content-box; padding: .3rem; border: 1.5px solid var(--ink); border-radius: 50%; }
+.tx-t-btn { display: block; width: 100%; margin-top: 1rem; padding: .8rem; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--btn); color: #E3EED4; font: 800 .9rem Inter, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.tx-t-btn:hover { background: var(--btn-h); }
+.tx-t-btn:focus-visible, .tx-t-leg summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
