@@ -2,19 +2,20 @@
    Palet: #0F2A1D  #375534  #6B9071  #AEC3B0  #E3EED4 */
 
 html[data-theme="dark"] {
-  --bg: #0F2A1D; --bg90: rgba(15,42,29,.9);
-  --card: #AEC3B0; --ink: #0F2A1D;
-  --btn: #375534; --btn-h: #284229; --accent: #6B9071;
-  --chrome: #E3EED4; --chrome-sub: #AEC3B0; --chrome-dim: rgba(227,238,212,.55);
-  --panel: rgba(227,238,212,.08);
+  --bg: #111417; --bg90: rgba(17,20,23,.9);
+  --card: #B8F236; --ink: #111417;
+  --btn: #252A30; --btn-h: #323941; --accent: #52826E;
+  --chrome: #F4F7F4; --chrome-sub: #9AA39E; --chrome-dim: rgba(244,247,244,.55);
+  --panel: rgba(82,130,110,.22);
   color-scheme: dark;
 }
+
 html[data-theme="light"] {
-  --bg: #E3EED4; --bg90: rgba(227,238,212,.92);
-  --card: #AEC3B0; --ink: #0F2A1D;
-  --btn: #375534; --btn-h: #0F2A1D; --accent: #6B9071;
-  --chrome: #0F2A1D; --chrome-sub: #375534; --chrome-dim: rgba(15,42,29,.6);
-  --panel: rgba(15,42,29,.07);
+  --bg: #F6F9F6; --bg90: rgba(246,249,246,.92);
+  --card: #B8F236; --ink: #111815;
+  --btn: #E6ECE6; --btn-h: #D5E0D5; --accent: #52826E;
+  --chrome: #111815; --chrome-sub: #4F5E57; --chrome-dim: rgba(17,24,21,.6);
+  --panel: rgba(17,24,21,.06);
   color-scheme: light;
 }
 
