@@ -1,0 +1,104 @@
+/* TRANSUMLINE - tema terang/gelap + komponen tambahan
+   Palet: #0F2A1D  #375534  #6B9071  #AEC3B0  #E3EED4 */
+
+html[data-theme="dark"] {
+  --bg: #0F2A1D; --bg90: rgba(15,42,29,.9);
+  --card: #AEC3B0; --ink: #0F2A1D;
+  --btn: #375534; --btn-h: #284229; --accent: #6B9071;
+  --chrome: #E3EED4; --chrome-sub: #AEC3B0; --chrome-dim: rgba(227,238,212,.55);
+  --panel: rgba(227,238,212,.08);
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  --bg: #E3EED4; --bg90: rgba(227,238,212,.92);
+  --card: #AEC3B0; --ink: #0F2A1D;
+  --btn: #375534; --btn-h: #0F2A1D; --accent: #6B9071;
+  --chrome: #0F2A1D; --chrome-sub: #375534; --chrome-dim: rgba(15,42,29,.6);
+  --panel: rgba(15,42,29,.07);
+  color-scheme: light;
+}
+
+/* ---- Override warna bawaan Tailwind (brand-*) ---- */
+html[data-theme] body,
+html[data-theme] .bg-brand-dark { background-color: var(--bg); }
+html[data-theme] .bg-brand-dark\/90 { background-color: var(--bg90); }
+html[data-theme] .bg-brand-light { background-color: var(--card); }
+html[data-theme] .border-brand-light { border-color: var(--card); }
+html[data-theme] .bg-brand-btn { background-color: var(--btn); }
+html[data-theme] .bg-brand-btn:hover { background-color: var(--btn-h); } /* hover asli tidak jalan (typo nama warna) */
+html[data-theme] .text-brand-btn { color: var(--btn); }
+html[data-theme] .text-brand-dark,
+html[data-theme] .text-\[\#2A3C25\] { color: var(--ink); }
+
+/* Teks di luar kartu (loader, pencarian, header hasil) ikut tema */
+html[data-theme] #screen-loader h1,
+html[data-theme] #screen-search h2,
+html[data-theme] #screen-result .sticky div,
+html[data-theme] #screen-result .sticky button { color: var(--chrome); }
+html[data-theme] #screen-loader p,
+html[data-theme] #screen-search > div:first-child { color: var(--chrome-sub); }
+html[data-theme] #screen-loader .absolute { color: var(--chrome-dim); }
+html[data-theme] #fareEstimate { color: var(--btn); filter: none; }
+
+/* Peta, slider, daftar pilihan */
+html[data-theme] .leaflet-popup-content-wrapper,
+html[data-theme] .leaflet-popup-tip { background: var(--card); }
+html[data-theme] .visual-slider { background: rgba(55,85,52,.3); }
+html[data-theme] .visual-slider::-webkit-slider-thumb { background: var(--btn); }
+html[data-theme] .visual-slider::-moz-range-thumb { background: var(--btn); }
+html[data-theme] .cb-list li[aria-selected="true"] { background: rgba(107,144,113,.35); }
+::-webkit-scrollbar-thumb { background: rgba(55,85,52,.45); }
+
+/* Layar pencarian: aman di HP kecil saat riwayat membuat konten lebih tinggi */
+html[data-theme] #screen-search { justify-content: flex-start; }
+#screen-search > :first-child { margin-top: auto; }
+#screen-search > :last-child { margin-bottom: auto; }
+
+/* ---- Tombol melayang (tema + pasang aplikasi) ---- */
+.tx-fab { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; z-index: 9000; display: flex; gap: 8px; }
+.tx-round { width: 40px; height: 40px; border: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+  background: var(--card); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.3); cursor: pointer; transition: transform .15s; }
+.tx-round:active { transform: scale(.92); }
+.tx-round[hidden] { display: none; }
+.tx-round:focus-visible, .tx-swap:focus-visible, .tx-loc:focus-visible, .tx-act:focus-visible,
+.tx-hgo:focus-visible, .tx-hstar:focus-visible, .tx-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---- Baris lokasi + tukar (di kartu pencarian) ---- */
+.tx-row { display: flex; align-items: center; justify-content: space-between; margin: -.5rem 0 .75rem; }
+.tx-loc { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .2rem; border: 0; background: transparent;
+  color: var(--ink); font: 700 .8rem Inter, sans-serif; cursor: pointer; }
+.tx-loc:disabled { opacity: .6; cursor: wait; }
+.tx-swap { width: 40px; height: 40px; border: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center;
+  background: var(--btn); color: #E3EED4; cursor: pointer; }
+.tx-swap:hover { background: var(--btn-h); }
+
+/* ---- Riwayat & favorit ---- */
+.tx-hist { width: 100%; max-width: 42rem; margin-top: 1.25rem; padding: 1rem; border-radius: 1.25rem;
+  background: var(--panel); color: var(--chrome); max-height: 40vh; overflow-y: auto; }
+.tx-hist[hidden] { display: none; }
+.tx-hhead { display: flex; justify-content: space-between; align-items: center; margin-top: .75rem;
+  font-weight: 800; font-size: .8rem; letter-spacing: .04em; }
+.tx-hhead:first-child { margin-top: 0; }
+.tx-link { background: none; border: 0; color: var(--chrome-sub); font-weight: 700; font-size: .75rem; text-decoration: underline; cursor: pointer; }
+.tx-hrow { display: flex; gap: .5rem; margin-top: .5rem; }
+.tx-hgo { flex: 1; min-width: 0; text-align: left; border: 0; border-radius: .75rem; padding: .6rem .8rem;
+  background: var(--card); color: var(--ink); font: 700 .85rem Inter, sans-serif;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.tx-hstar { flex: none; width: 2.4rem; border: 0; border-radius: .75rem; display: flex; align-items: center; justify-content: center;
+  background: var(--card); color: var(--btn); cursor: pointer; }
+.tx-hstar.on svg, .tx-act.on svg { fill: currentColor; }
+
+/* ---- Aksi di layar hasil: favorit, WhatsApp, salin link ---- */
+.tx-actions { display: flex; gap: .5rem; margin-top: .5rem; }
+.tx-act { flex: 1; display: flex; align-items: center; justify-content: center; gap: .35rem; padding: .6rem .4rem;
+  border: 2px solid var(--btn); border-radius: .75rem; background: transparent; color: var(--ink);
+  font: 700 .8rem Inter, sans-serif; cursor: pointer; }
+.tx-act:hover, .tx-act.on { background: var(--btn); color: #E3EED4; }
+
+/* ---- Toast ---- */
+.tx-toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); transform: translateX(-50%);
+  z-index: 10000; max-width: 90vw; padding: .6rem 1rem; border-radius: .75rem; text-align: center;
+  background: #0F2A1D; color: #E3EED4; font: 600 .875rem Inter, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,.35);
+  opacity: 0; pointer-events: none; transition: opacity .2s; }
+.tx-toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tx-toast, .tx-round { transition: none; } }
