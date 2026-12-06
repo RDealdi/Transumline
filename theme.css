@@ -1,5 +1,14 @@
-/* TRANSUMLINE - tema terang/gelap + komponen tambahan
-   Palet: #0F2A1D  #375534  #6B9071  #AEC3B0  #E3EED4 */
+/* TRANSUMLINE - Tema Terang & Gelap + Komponen Tambahan
+   ==========================================================================
+   COLOR PALETTE UTAMA:
+   - #0F2A1D (Forest Dark)  : Background Dark Mode, teks utama kartu (--ink), & judul Light Mode
+   - #375534 (Moss)         : Warna utama tombol aksi (--btn), garis border, & titik rute
+   - #6B9071 (Sage Accent)  : Fokus ring / outline aksesibilitas (--accent) & sorotan pilihan
+   - #AEC3B0 (Sage Card)    : Permukaan kartu di Dark Mode (--card) & sub-teks header gelap
+   - #D8E4D9 (Soft Sage)    : Permukaan kartu di Light Mode (--card)
+   - #E3EED4 (Cream)        : Background Light Mode, teks di atas tombol (--on-btn), & judul Dark Mode
+   - #FFFFFF (Pure White)   : Latar kotak input, ikon zoom gambar angkot, & teks hover tombol utama
+   ========================================================================== */
 
 html[data-theme="dark"] {
   --bg: #0F2A1D; --bg90: rgba(15,42,29,.92);
