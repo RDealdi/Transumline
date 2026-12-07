@@ -195,12 +195,155 @@
     };
   }
 
+  /* ---------- Zoom manual gambar angkot (cubit, scroll, seret, klik 2x, tombol +/-) ---------- */
+  function initImageZoom() {
+    var modal = document.getElementById('imageModal'), img = document.getElementById('imageModalImg');
+    if (!modal || !img || !window.showModalImage) return;
+    var stage = img.parentElement, MIN = 1, MAX = 6, STEP = 1.5, DOUBLE = 2.5;
+    var s = 1, tx = 0, ty = 0, ptrs = {}, pinch = null, drag = null, moved = false, suppress = false, lastTap = null;
+
+    var css = el('style');
+    css.textContent =
+      '#imageModalImg{transform-origin:50% 50%;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;touch-action:none}' +
+      '.tx-zstage{touch-action:none}.tx-zstage.zoomed{cursor:grab}.tx-zstage.panning{cursor:grabbing}' +
+      '#imageModalImg.hidden~.tx-zoom{display:none}' +
+      '.tx-zoom{position:absolute;left:50%;bottom:.75rem;transform:translateX(-50%);display:flex;align-items:center;gap:.25rem;padding:.25rem;border-radius:999px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:5}' +
+      '.tx-zoom button{min-width:2.25rem;height:2.25rem;padding:0 .5rem;border:0;border-radius:999px;background:transparent;color:#fff;font:700 .8rem Inter,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer}' +
+      '.tx-zoom button:hover:not(:disabled){background:rgba(255,255,255,.2)}.tx-zoom button:disabled{opacity:.35;cursor:default}' +
+      '.tx-zoom button:focus-visible{outline:2px solid #fff}';
+    document.head.appendChild(css);
+    stage.classList.add('tx-zstage');
+
+    var bar = el('div', 'tx-zoom'),
+        bOut = el('button', '', null, { type: 'button', 'aria-label': 'Perkecil' }),
+        bVal = el('button', '', '100%', { type: 'button', 'aria-label': 'Kembalikan ke ukuran awal', title: 'Reset zoom' }),
+        bIn = el('button', '', null, { type: 'button', 'aria-label': 'Perbesar' });
+    bOut.innerHTML = svg('<path d="M5 12h14"/>', 18);
+    bIn.innerHTML = svg('<path d="M12 5v14M5 12h14"/>', 18);
+    bar.appendChild(bOut); bar.appendChild(bVal); bar.appendChild(bIn);
+    stage.appendChild(bar);
+
+    // Posisi (tx,ty) dibatasi agar gambar tidak keluar dari kotak
+    function apply(animate) {
+      var mx = Math.max(0, (img.offsetWidth * s - stage.clientWidth) / 2),
+          my = Math.max(0, (img.offsetHeight * s - stage.clientHeight) / 2);
+      tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty));
+      img.style.transition = animate ? 'transform .18s ease-out' : 'none';
+      img.style.transform = (s === 1 && !tx && !ty) ? '' : 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+      stage.classList.toggle('zoomed', s > 1);
+      bVal.textContent = Math.round(s * 100) + '%';
+      bOut.disabled = s <= MIN; bIn.disabled = s >= MAX;
+    }
+    // Zoom dengan titik (px,py; relatif ke tengah kotak) tetap di tempatnya
+    function zoomAt(ns, px, py, animate) {
+      ns = Math.min(MAX, Math.max(MIN, ns));
+      var k = ns / s;
+      tx = px - k * (px - tx); ty = py - k * (py - ty);
+      s = ns; apply(animate);
+    }
+    function reset(animate) { s = 1; tx = 0; ty = 0; apply(animate); }
+    function rel(cx, cy) { var r = stage.getBoundingClientRect(); return { x: cx - r.left - r.width / 2, y: cy - r.top - r.height / 2 }; }
+    function pts() { return Object.keys(ptrs).map(function (k) { return ptrs[k]; }); }
+    function mid(p) { return { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 }; }
+    function dist(p) { return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+    function startDrag(p) { drag = { x: p.x, y: p.y, tx: tx, ty: ty }; }
+
+    bIn.onclick = function () { zoomAt(s * STEP, 0, 0, true); };
+    bOut.onclick = function () { zoomAt(s / STEP, 0, 0, true); };
+    bVal.onclick = function () { reset(true); };
+
+    // Scroll mouse / cubit trackpad
+    stage.addEventListener('wheel', function (e) {
+      if (img.classList.contains('hidden')) return;
+      e.preventDefault();
+      var dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, r = rel(e.clientX, e.clientY);
+      zoomAt(s * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0018)), r.x, r.y, false);
+    }, { passive: false });
+
+    // Sentuh / mouse: seret untuk geser, dua jari untuk cubit, ketuk dua kali untuk zoom
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('button') || img.classList.contains('hidden')) return;
+      try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var p = pts();
+      if (p.length === 1) { moved = false; startDrag(p[0]); }
+      else if (p.length === 2) { moved = true; drag = null; var m = mid(p); pinch = { d: dist(p), x: m.x, y: m.y }; }
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!ptrs[e.pointerId]) return;
+      ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var p = pts();
+      if (pinch && p.length === 2) {
+        var m = mid(p), d = dist(p), r = rel(m.x, m.y);
+        if (pinch.d > 1) zoomAt(s * d / pinch.d, r.x, r.y, false);
+        tx += m.x - pinch.x; ty += m.y - pinch.y; apply(false);
+        pinch.d = d; pinch.x = m.x; pinch.y = m.y;
+      } else if (drag && p.length === 1) {
+        var dx = p[0].x - drag.x, dy = p[0].y - drag.y;
+        if (Math.hypot(dx, dy) > 4) moved = true;
+        if (s > 1) { tx = drag.tx + dx; ty = drag.ty + dy; apply(false); stage.classList.add('panning'); }
+      }
+    });
+    function endPointer(e) {
+      if (!ptrs[e.pointerId]) return;
+      delete ptrs[e.pointerId];
+      var p = pts();
+      if (p.length === 1) { pinch = null; startDrag(p[0]); return; }   // satu jari tersisa: lanjut geser
+      if (p.length > 1) return;
+      pinch = null; drag = null; stage.classList.remove('panning');
+      if (moved) { suppress = true; setTimeout(function () { suppress = false; }, 80); return; }
+      if (e.type !== 'pointerup') return;
+      var now = Date.now(), r = rel(e.clientX, e.clientY);
+      if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+        lastTap = null;
+        if (s > 1.05) reset(true); else zoomAt(DOUBLE, r.x, r.y, true);
+      } else lastTap = { t: now, x: e.clientX, y: e.clientY };
+    }
+    stage.addEventListener('pointerup', endPointer);
+    stage.addEventListener('pointercancel', endPointer);
+
+    // Habis menyeret, klik susulan jangan sampai menutup modal
+    modal.addEventListener('click', function (e) {
+      if (suppress) { e.stopImmediatePropagation(); e.preventDefault(); suppress = false; }
+    }, true);
+
+    // Keyboard: + / - / 0 untuk zoom; panah menggeser saat diperbesar (saat 100% panah tetap ganti angkot)
+    document.addEventListener('keydown', function (e) {
+      if (modal.classList.contains('hidden') || img.classList.contains('hidden') || e.ctrlKey || e.metaKey || e.altKey) return;
+      var k = e.key;
+      if (k === '+' || k === '=') zoomAt(s * STEP, 0, 0, true);
+      else if (k === '-' || k === '_') zoomAt(s / STEP, 0, 0, true);
+      else if (k === '0') reset(true);
+      else if (s > 1 && k === 'ArrowLeft') { tx += 80; apply(true); }
+      else if (s > 1 && k === 'ArrowRight') { tx -= 80; apply(true); }
+      else if (s > 1 && k === 'ArrowUp') { ty += 80; apply(true); }
+      else if (s > 1 && k === 'ArrowDown') { ty -= 80; apply(true); }
+      else return;
+      e.preventDefault(); e.stopImmediatePropagation();
+    }, true);
+
+    window.addEventListener('resize', function () { if (s > 1) apply(false); });
+
+    // Reset zoom tiap ganti gambar / tutup modal; beri petunjuk sekali per sesi
+    var origShow = window.showModalImage, origClose = window.closeImageModal, origOpen = window.openImageModal;
+    window.showModalImage = function () { origShow.apply(this, arguments); reset(false); };
+    window.closeImageModal = function () { origClose.apply(this, arguments); reset(false); };
+    window.openImageModal = function () {
+      origOpen.apply(this, arguments);
+      try { if (sessionStorage.getItem('transumline:zoomhint')) return; sessionStorage.setItem('transumline:zoomhint', '1'); } catch (_) {}
+      toast(matchMedia('(pointer: coarse)').matches ? 'Cubit atau ketuk dua kali untuk zoom' : 'Scroll atau klik dua kali untuk zoom, seret untuk menggeser', 4000);
+    };
+
+    apply(false);
+  }
+
   /* ---------- Pasang UI setelah script utama selesai ---------- */
   function swap(p) { var a = p.start.value; p.start.value = p.dest.value; p.dest.value = a; }
 
   document.addEventListener('DOMContentLoaded', function () {
     toastEl = el('div', 'tx-toast', null, { role: 'status', 'aria-live': 'polite' });
     document.body.appendChild(toastEl);
+    initImageZoom();
 
     // Tombol melayang: pasang aplikasi + tema
     var fab = el('div', 'tx-fab');
